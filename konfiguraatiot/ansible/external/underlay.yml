@@ -70,7 +70,7 @@
         label: "{{ item.sysname }}"
       when: "'spine' not in item.sysname"
 
-    - name: Configure path settings for BGWs
+    - name: Configure path settings
       cisco.nxos.nxos_bgp_address_family:
         config:
           as_number: "{{ asn }}"
@@ -78,8 +78,7 @@
             - afi: ipv4
               safi: unicast
               maximum_paths:
-                parallel_paths: "{{ groups['dc_core'] | length }}"
-      when: inventory_hostname in groups['bgws']
+                parallel_paths: "{{ (groups['dc_core'] if inventory_hostname in groups['bgws'] else groups['bgws']) | length }}"
 
     - name: Configure eBGP redistribution
       cisco.nxos.nxos_bgp_address_family:
